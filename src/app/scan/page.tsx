@@ -62,7 +62,11 @@ export default function ScanPage() {
   if (stage.name === "review") {
     return (
       <div className="stack">
-        <p className="muted small">Check the amount against the pack before you save.</p>
+        <p className="muted small">
+          {stage.draft.items.length > 0
+            ? "Check the amount against the pack before you save."
+            : "Add the item using the values on its label."}
+        </p>
         <MealEditor draft={stage.draft} onDiscard={() => setStage({ name: "scan" })} />
       </div>
     );

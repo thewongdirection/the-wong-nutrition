@@ -100,12 +100,29 @@ export function toFoodItem(
     per100g: sanitizePer100g(estimated.per100g),
     source,
     corrected: source !== "photo",
+    ...(source === "photo" && Number.isFinite(estimated.confidence)
+      ? { confidence: Math.round(clamp(estimated.confidence ?? 0, 0, 100)) }
+      : {}),
   };
+}
+
+/** Below this, the review screen asks the user to check the item. */
+const LOW_CONFIDENCE = 60;
+
+/** The model's confidence, for as long as the item is still the model's own estimate. */
+export function openConfidence(item: FoodItem): { percent: number; low: boolean } | null {
+  if (item.corrected || item.confidence === undefined) return null;
+  return { percent: item.confidence, low: item.confidence < LOW_CONFIDENCE };
 }
 
 /** Applies a user's portion choice and marks the item as corrected. */
 export function withPortion(item: FoodItem, portion: number): FoodItem {
   return { ...item, portion: clamp(portion, 0, 10), corrected: true };
+}
+
+/** True once the user has replaced a photo estimate's weight range with one weight. */
+export function hasExactWeight(item: FoodItem): boolean {
+  return item.corrected && item.baseGramsLow === item.baseGramsHigh;
 }
 
 /** Replaces the amount with an exact weight, which removes the range. */

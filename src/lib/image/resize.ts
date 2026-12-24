@@ -10,9 +10,18 @@ export interface PreparedImage {
   previewUrl: string;
 }
 
+/** Opens the photo, replacing the browser's technical error with one the user can act on. */
+async function decodePhoto(file: File): Promise<ImageBitmap> {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("This photo could not be opened. Try a JPEG or PNG, or take a new photo.");
+  }
+}
+
 /** Downscales a photo in the browser and re-encodes it as JPEG, which also drops location metadata. */
 export async function prepareImage(file: File): Promise<PreparedImage> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const bitmap = await decodePhoto(file);
   try {
     const ratio = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");

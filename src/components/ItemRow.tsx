@@ -1,6 +1,14 @@
 "use client";
 
-import { itemGrams, itemNutrients, PORTION_CHOICES, withExactGrams, withPortion } from "@/lib/nutrition/math";
+import {
+  hasExactWeight,
+  itemGrams,
+  itemNutrients,
+  openConfidence,
+  PORTION_CHOICES,
+  withExactGrams,
+  withPortion,
+} from "@/lib/nutrition/math";
 import type { FoodItem } from "@/lib/nutrition/types";
 import { GramsInput } from "./GramsInput";
 
@@ -25,6 +33,9 @@ export function ItemRow({
   onRemove: () => void;
 }) {
   const nutrients = itemNutrients(item);
+  const confidence = openConfidence(item);
+  const sourceLabel =
+    item.source === "photo" && hasExactWeight(item) ? "Exact weight" : SOURCE_LABELS[item.source];
 
   return (
     <li className="card item">
@@ -32,9 +43,14 @@ export function ItemRow({
         <div>
           <strong>{item.name}</strong>
           <span className="muted small">
-            {SOURCE_LABELS[item.source]} · P {Math.round(nutrients.protein)} g · C{" "}
+            {sourceLabel} · P {Math.round(nutrients.protein)} g · C{" "}
             {Math.round(nutrients.carbs)} g · F {Math.round(nutrients.fat)} g
           </span>
+          {confidence ? (
+            <span className={confidence.low ? "small low-confidence" : "muted small"}>
+              Model confidence {confidence.percent}%{confidence.low ? " · check this one" : ""}
+            </span>
+          ) : null}
         </div>
         <div className="item-kcal">
           <strong>{Math.round(nutrients.kcal)}</strong>

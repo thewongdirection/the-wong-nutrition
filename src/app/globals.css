@@ -435,6 +435,10 @@ a:focus-visible {
 }
 
 .meal,
+.low-confidence {
+  color: var(--warn-text);
+}
+
 .item-head,
 .item-foot,
 .summary {

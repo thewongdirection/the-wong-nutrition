@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getEstimator, usesRealModel } from "@/lib/estimator";
 import { ClaudeEstimator } from "@/lib/estimator/claude";
+import { GeminiEstimator } from "@/lib/estimator/gemini";
 import { MockEstimator } from "@/lib/estimator/mock";
 import { buildSystemPrompt, buildUserText } from "@/lib/estimator/prompt";
 import { estimateRequestSchema, MAX_IMAGE_BASE64_LENGTH } from "@/lib/nutrition/schema";
@@ -23,10 +24,24 @@ describe("getEstimator", () => {
     expect((await estimator.estimate()).items.length).toBeGreaterThan(0);
   });
 
-  it("uses the model when a key is configured", () => {
-    const env = { ANTHROPIC_API_KEY: "test-key-not-real" };
-    expect(usesRealModel(env)).toBe(true);
-    expect(getEstimator(env)).toBeInstanceOf(ClaudeEstimator);
+  it("uses the provider whose key is configured", () => {
+    const gemini = { GEMINI_API_KEY: "test-key-not-real" };
+    const claude = { ANTHROPIC_API_KEY: "test-key-not-real" };
+    expect(usesRealModel(gemini)).toBe(true);
+    expect(usesRealModel(claude)).toBe(true);
+    expect(getEstimator(gemini)).toBeInstanceOf(GeminiEstimator);
+    expect(getEstimator(claude)).toBeInstanceOf(ClaudeEstimator);
+  });
+
+  it("prefers Gemini when both keys are set, unless the model is a Claude one", () => {
+    const both = { GEMINI_API_KEY: "test-key-not-real", ANTHROPIC_API_KEY: "test-key-not-real" };
+    expect(getEstimator(both)).toBeInstanceOf(GeminiEstimator);
+    expect(getEstimator({ ...both, NUTRITION_MODEL: "claude-opus-5-5" })).toBeInstanceOf(ClaudeEstimator);
+  });
+
+  it("ignores a model whose provider has no key", () => {
+    const estimator = getEstimator({ GEMINI_API_KEY: "test-key-not-real", NUTRITION_MODEL: "claude-opus-5-5" });
+    expect(estimator).toMatchObject({ model: "gemini-helium" });
   });
 });
 
@@ -70,6 +85,10 @@ describe("buildUserText", () => {
 });
 
 describe("buildSystemPrompt", () => {
+  it("asks for short item names without remarks", () => {
+    expect(buildSystemPrompt()).toContain("at most six words");
+  });
+
   it("names the region only when one is configured", () => {
     expect(buildSystemPrompt()).not.toContain("eaten in");
     expect(buildSystemPrompt("  Example\nCity  ")).toContain("The meals are eaten in Example City.");

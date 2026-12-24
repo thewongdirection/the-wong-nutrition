@@ -26,6 +26,8 @@ export interface FoodItem {
   source: FoodSource;
   /** True once the user has changed or confirmed the amount. */
   corrected: boolean;
+  /** Photo items only: how sure the model said it was, 0 to 100. Its own judgement, not a measured accuracy. */
+  confidence?: number;
 }
 
 export interface Meal {
@@ -46,6 +48,8 @@ export interface EstimatedItem {
   gramsLow: number;
   gramsHigh: number;
   per100g: Nutrients;
+  /** 0 to 100. Absent for entries that did not come from a model. */
+  confidence?: number;
 }
 
 export interface MealEstimate {
