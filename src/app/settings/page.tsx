@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { HealthSettings } from "@/components/HealthSettings";
 import { loadSettings, mealStore, settingsStore, STORAGE_ERROR } from "@/lib/client/stores";
 import { applyTheme } from "@/lib/client/theme";
 import { mealsToCsv } from "@/lib/export/csv";
@@ -105,6 +106,8 @@ export default function SettingsPage() {
           ))}
         </div>
       </section>
+
+      <HealthSettings />
 
       <section className="card form">
         <h2>Appearance</h2>

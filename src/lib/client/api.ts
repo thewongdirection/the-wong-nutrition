@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { BarcodeLookup } from "@/lib/barcode/openFoodFacts";
+import { burnedSchema, type Burned } from "@/lib/health/types";
 import type { PreparedImage } from "@/lib/image/resize";
 import { mealEstimateSchema } from "@/lib/nutrition/schema";
 import type { MealEstimate } from "@/lib/nutrition/types";
@@ -61,6 +62,24 @@ export async function estimatePhoto(image: PreparedImage, note: string): Promise
   const parsed = mealEstimateSchema.safeParse(body);
   if (!response.ok || !parsed.success) throw errorFrom(body, fallback);
   return parsed.data;
+}
+
+/** Never throws: a day view without this number is still useful. */
+export async function getBurned(dayKey: string): Promise<Burned> {
+  try {
+    const response = await fetch(`/api/google-health/burned?day=${dayKey}`, { headers: headers() });
+    return burnedSchema.safeParse(await readJson(response)).data ?? { status: "unavailable" };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+export async function disconnectHealth(): Promise<boolean> {
+  try {
+    return (await fetch("/api/google-health/disconnect", { method: "POST" })).ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function findBarcode(code: string): Promise<BarcodeLookup> {

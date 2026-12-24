@@ -30,6 +30,10 @@ export interface FoodItem {
   confidence?: number;
 }
 
+/** The named meals offered on the day view. */
+export const MEAL_SLOTS = ["breakfast", "lunch", "dinner"] as const;
+export type MealSlot = (typeof MEAL_SLOTS)[number];
+
 export interface Meal {
   id: string;
   /** ISO timestamp of when the meal was logged. */
@@ -38,6 +42,8 @@ export interface Meal {
   dayKey: string;
   title: string;
   items: FoodItem[];
+  /** Absent when the user did not say which meal it was. */
+  slot?: MealSlot;
   note?: string;
 }
 

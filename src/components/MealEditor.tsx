@@ -6,7 +6,8 @@ import { newId } from "@/lib/client/newId";
 import { mealStore, STORAGE_ERROR } from "@/lib/client/stores";
 import { dayKeyOf } from "@/lib/dates";
 import { mealKcalRange, mealTotals, openConfidence } from "@/lib/nutrition/math";
-import type { FoodItem } from "@/lib/nutrition/types";
+import { SLOT_LABELS } from "@/lib/nutrition/slots";
+import { MEAL_SLOTS, type FoodItem, type MealSlot } from "@/lib/nutrition/types";
 import { AddItemForm } from "./AddItemForm";
 import { ItemRow } from "./ItemRow";
 
@@ -17,9 +18,18 @@ export interface MealDraft {
 }
 
 /** Review screen shared by photo and barcode logging: adjust, add, remove, save. */
-export function MealEditor({ draft, onDiscard }: { draft: MealDraft; onDiscard: () => void }) {
+export function MealEditor({
+  draft,
+  initialSlot,
+  onDiscard,
+}: {
+  draft: MealDraft;
+  initialSlot?: MealSlot;
+  onDiscard: () => void;
+}) {
   const router = useRouter();
   const [title, setTitle] = useState(draft.title);
+  const [slot, setSlot] = useState(initialSlot);
   const [items, setItems] = useState(draft.items);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +49,7 @@ export function MealEditor({ draft, onDiscard }: { draft: MealDraft; onDiscard: 
         dayKey: dayKeyOf(now),
         title: title.trim() || "Meal",
         items,
+        slot,
         note: draft.note?.trim() || undefined,
       });
     } catch {
@@ -57,6 +68,20 @@ export function MealEditor({ draft, onDiscard }: { draft: MealDraft; onDiscard: 
         aria-label="Meal name"
         maxLength={80}
       />
+
+      <div className="chips" role="group" aria-label="Which meal">
+        {MEAL_SLOTS.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            className="chip"
+            aria-pressed={slot === choice}
+            onClick={() => setSlot(slot === choice ? undefined : choice)}
+          >
+            {SLOT_LABELS[choice]}
+          </button>
+        ))}
+      </div>
 
       <div className="card summary">
         <div>
