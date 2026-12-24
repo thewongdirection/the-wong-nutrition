@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CalorieRing } from "@/components/CalorieRing";
+import { BurnedNote } from "@/components/BurnedNote";
+import { Dial } from "@/components/Dial";
 import { MacroTile } from "@/components/MacroTile";
 import { loadSettings, mealStore } from "@/lib/client/stores";
+import { useBurned } from "@/lib/client/useBurned";
 import { dayKeyOf, formatDayKey, formatTime, shiftDayKey } from "@/lib/dates";
-import { confirmedShare, dayTotals, mealTotals } from "@/lib/nutrition/math";
-import type { Meal, Targets } from "@/lib/nutrition/types";
+import { dayTotals, mealTotals } from "@/lib/nutrition/math";
+import { SLOT_LABELS, slotKcal, withSlot } from "@/lib/nutrition/slots";
+import { MEAL_SLOTS, type Meal, type Targets } from "@/lib/nutrition/types";
 import { DEFAULT_SETTINGS } from "@/lib/store/settingsStore";
 
 export default function DayPage() {
@@ -41,11 +44,14 @@ export default function DayPage() {
 
   useEffect(reload, [reload]);
 
+  const { burned, refresh } = useBurned(dayKey);
+
   if (!today || !dayKey) return null;
 
   const totals = dayTotals(meals);
-  // Rounded down, so 100 means every calorie is confirmed.
-  const confirmed = Math.floor(confirmedShare(meals) * 100);
+  const burnedKcal = burned?.status === "ok" ? burned.kcal : null;
+  // Both dials share one scale so their fills can be compared at a glance.
+  const scale = targets.kcal ?? (burnedKcal === null ? null : Math.max(totals.kcal, burnedKcal));
 
   const remove = (meal: Meal) => {
     if (!window.confirm(`Delete "${meal.title}"?`)) return;
@@ -76,7 +82,14 @@ export default function DayPage() {
       </header>
 
       <section className="card hero">
-        <CalorieRing kcal={totals.kcal} target={targets.kcal} />
+        <div className="dials">
+          <Dial label="Calories taken" kcal={totals.kcal} scale={scale} tone="taken">
+            {targets.kcal === null ? null : targetNote(totals.kcal, targets.kcal)}
+          </Dial>
+          <Dial label="Calories burned" kcal={burnedKcal} scale={scale} tone="burned">
+            <BurnedNote burned={burned} isToday={dayKey === today} onRetry={refresh} />
+          </Dial>
+        </div>
         <div className="macros">
           <MacroTile label="Protein" grams={totals.protein} target={targets.protein} />
           <MacroTile label="Carbs" grams={totals.carbs} target={targets.carbs} />
@@ -84,12 +97,22 @@ export default function DayPage() {
         </div>
       </section>
 
-      {meals.length > 0 ? (
-        <p className="muted small">
-          {confirmed === 100
-            ? "All of these calories come from entries you confirmed or scanned."
-            : `${confirmed}% of these calories come from entries you confirmed or scanned. The rest are photo estimates.`}
-        </p>
+      {dayKey === today ? (
+        <section className="stack">
+          <h2>Add a meal</h2>
+          <div className="slots">
+            {MEAL_SLOTS.map((slot) => {
+              const kcal = slotKcal(meals, slot);
+              return (
+                <Link className="slot" key={slot} href={withSlot("/log", slot)}>
+                  <strong>{SLOT_LABELS[slot]}</strong>
+                  <span className="muted small">{kcal === null ? "Not logged" : `${Math.round(kcal)} kcal`}</span>
+                  <span className="slot-action">{kcal === null ? "+ Add" : "+ Add more"}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       ) : null}
 
       <section className="stack">
@@ -97,14 +120,6 @@ export default function DayPage() {
         {meals.length === 0 ? (
           <div className="card empty">
             <p className="muted">Nothing logged for this day.</p>
-            <div className="row">
-              <Link className="button" href="/log">
-                Take a photo
-              </Link>
-              <Link className="button ghost" href="/scan">
-                Scan a barcode
-              </Link>
-            </div>
           </div>
         ) : (
           <ul className="stack plain">
@@ -115,6 +130,7 @@ export default function DayPage() {
                   <div>
                     <strong>{meal.title}</strong>
                     <span className="muted small">
+                      {meal.slot ? `${SLOT_LABELS[meal.slot]} · ` : ""}
                       {formatTime(meal.loggedAt)} · {meal.items.map((item) => item.name).join(", ")}
                     </span>
                   </div>
@@ -132,4 +148,9 @@ export default function DayPage() {
       </section>
     </div>
   );
+}
+
+function targetNote(kcal: number, target: number): string {
+  const left = Math.round(target - kcal);
+  return left >= 0 ? `${left} left` : `${-left} over`;
 }

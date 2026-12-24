@@ -53,18 +53,6 @@ export function dayTotals(meals: readonly Meal[]): Nutrients {
   return meals.map((meal) => mealTotals(meal.items)).reduce(addNutrients, ZERO);
 }
 
-/** Share of a day's calories that came from exact or user-corrected entries (0 to 1). */
-export function confirmedShare(meals: readonly Meal[]): number {
-  let confirmed = 0;
-  let total = 0;
-  for (const item of meals.flatMap((meal) => meal.items)) {
-    const kcal = itemNutrients(item).kcal;
-    total += kcal;
-    if (item.corrected || item.source !== "photo") confirmed += kcal;
-  }
-  return total > 0 ? confirmed / total : 0;
-}
-
 const finiteOr = (value: number, fallback: number): number =>
   Number.isFinite(value) ? value : fallback;
 

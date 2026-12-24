@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  confirmedShare,
   dayTotals,
   hasExactWeight,
   itemKcalRange,
@@ -130,14 +129,6 @@ describe("nutrient maths", () => {
     expect(mealKcalRange([a, b])).toEqual({ low: 325, high: 468 });
     expect(dayTotals([mealOf(a), mealOf(b)]).kcal).toBeCloseTo(390);
     expect(mealTotals([])).toEqual({ kcal: 0, protein: 0, carbs: 0, fat: 0 });
-  });
-
-  it("reports the share of calories from confirmed entries", () => {
-    const estimated = toFoodItem(rice, "photo", "a"); // 260 kcal
-    const scanned = toFoodItem({ ...rice, grams: 100 }, "barcode", "b"); // 130 kcal
-    expect(confirmedShare([mealOf(estimated, scanned)])).toBeCloseTo(130 / 390);
-    expect(confirmedShare([mealOf(withPortion(estimated, 1), scanned)])).toBe(1);
-    expect(confirmedShare([])).toBe(0);
   });
 
   it("sanitises non-finite per-100 g values", () => {

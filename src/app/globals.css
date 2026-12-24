@@ -7,6 +7,7 @@
   --text: #f2f4f7;
   --muted: #98a2b3;
   --accent: #3ddc97;
+  --burned: #ff9f5a;
   --accent-ink: #04231a;
   --danger: #ff6b6b;
   --warn-bg: #2a2412;
@@ -24,6 +25,7 @@
   --text: #11151a;
   --muted: #5b6573;
   --accent: #0f9d68;
+  --burned: #d9661f;
   --accent-ink: #ffffff;
   --danger: #c62828;
   --warn-bg: #fff6d9;
@@ -40,6 +42,7 @@
     --text: #11151a;
     --muted: #5b6573;
     --accent: #0f9d68;
+    --burned: #d9661f;
     --accent-ink: #ffffff;
     --danger: #c62828;
     --warn-bg: #fff6d9;
@@ -348,10 +351,35 @@ a:focus-visible {
   padding: 22px 16px;
 }
 
+.dials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.dial h2 {
+  font-size: 0.95rem;
+}
+
+.dial-note a {
+  color: var(--accent);
+}
+
 .ring {
   position: relative;
-  width: 190px;
-  height: 190px;
+  width: 100%;
+  max-width: 170px;
+  aspect-ratio: 1;
 }
 
 .ring svg {
@@ -375,6 +403,10 @@ a:focus-visible {
   transition: stroke-dashoffset 0.4s ease;
 }
 
+.ring-value.burned {
+  stroke: var(--burned);
+}
+
 .ring-label {
   position: absolute;
   inset: 0;
@@ -385,7 +417,7 @@ a:focus-visible {
 }
 
 .ring-label strong {
-  font-size: 2.6rem;
+  font-size: 2.1rem;
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
@@ -434,11 +466,36 @@ a:focus-visible {
   gap: 12px;
 }
 
-.meal,
 .low-confidence {
   color: var(--warn-text);
 }
 
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.slot-action {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.meal,
 .item-head,
 .item-foot,
 .summary {

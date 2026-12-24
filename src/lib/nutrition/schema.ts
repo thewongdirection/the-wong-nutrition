@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MEAL_SLOTS } from "./types";
 
 const nutrientsSchema = z.object({
   kcal: z.number(),
@@ -67,6 +68,8 @@ export const mealSchema = z.object({
   dayKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   title: z.string(),
   items: z.array(foodItemSchema),
+  // An unknown value loses only the label, never the meal.
+  slot: z.enum(MEAL_SLOTS).optional().catch(undefined),
   note: z.string().optional(),
 });
 

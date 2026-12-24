@@ -14,6 +14,7 @@ const HEADER = [
   "source",
   "corrected",
   "model_confidence_pct",
+  "meal_type",
 ];
 
 /** Quotes a cell and defuses text that a spreadsheet would run as a formula. */
@@ -43,6 +44,7 @@ export function mealsToCsv(meals: readonly Meal[]): string {
         item.source,
         item.corrected,
         item.confidence ?? "",
+        meal.slot ?? "",
       ];
     }),
   );

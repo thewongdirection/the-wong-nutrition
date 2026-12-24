@@ -1,18 +1,31 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState, type ChangeEvent } from "react";
 import { MealEditor, type MealDraft } from "@/components/MealEditor";
 import { estimatePhoto } from "@/lib/client/api";
 import { newId } from "@/lib/client/newId";
 import { prepareImage } from "@/lib/image/resize";
 import { toFoodItem } from "@/lib/nutrition/math";
+import { SLOT_LABELS, slotFrom, withSlot } from "@/lib/nutrition/slots";
 
 type Stage =
   | { name: "pick" }
   | { name: "analysing"; previewUrl: string }
+  | { name: "manual" }
   | { name: "review"; previewUrl: string; draft: MealDraft; notes: string; demo: boolean };
 
 export default function LogPage() {
+  return (
+    <Suspense>
+      <LogScreen />
+    </Suspense>
+  );
+}
+
+function LogScreen() {
+  const slot = slotFrom(useSearchParams());
   const [stage, setStage] = useState<Stage>({ name: "pick" });
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -45,13 +58,23 @@ export default function LogPage() {
     }
   };
 
+  if (stage.name === "manual") {
+    return (
+      <MealEditor
+        draft={{ title: slot ? SLOT_LABELS[slot] : "Meal", items: [] }}
+        initialSlot={slot}
+        onDiscard={() => setStage({ name: "pick" })}
+      />
+    );
+  }
+
   if (stage.name === "review") {
     return (
       <div className="stack">
         <img className="photo" src={stage.previewUrl} alt="The meal you photographed" />
         {stage.demo ? <p className="banner">Sample estimate. The server has no model key yet.</p> : null}
         {stage.notes && !stage.demo ? <p className="muted small">{stage.notes}</p> : null}
-        <MealEditor draft={stage.draft} onDiscard={() => setStage({ name: "pick" })} />
+        <MealEditor draft={stage.draft} initialSlot={slot} onDiscard={() => setStage({ name: "pick" })} />
       </div>
     );
   }
@@ -69,7 +92,7 @@ export default function LogPage() {
 
   return (
     <div className="stack">
-      <h1>Log a meal</h1>
+      <h1>{slot ? `Log ${SLOT_LABELS[slot].toLowerCase()}` : "Log a meal"}</h1>
       <p className="muted">Take one photo of everything you are about to eat.</p>
       {error ? (
         <p className="banner error" role="alert">
@@ -94,6 +117,12 @@ export default function LogPage() {
       </button>
       <button type="button" className="button ghost" onClick={() => galleryInput.current?.click()}>
         Choose from gallery
+      </button>
+      <Link className="button ghost" href={slot ? withSlot("/scan", slot) : "/scan"}>
+        Scan a barcode
+      </Link>
+      <button type="button" className="button ghost" onClick={() => setStage({ name: "manual" })}>
+        Enter by hand
       </button>
     </div>
   );

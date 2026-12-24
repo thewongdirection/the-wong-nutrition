@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useState, type FormEvent } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { MealEditor, type MealDraft } from "@/components/MealEditor";
 import type { BarcodeProduct } from "@/lib/barcode/openFoodFacts";
 import { findBarcode } from "@/lib/client/api";
 import { newId } from "@/lib/client/newId";
 import { toFoodItem } from "@/lib/nutrition/math";
+import { slotFrom } from "@/lib/nutrition/slots";
 
 const DEFAULT_GRAMS = 100;
 
@@ -41,6 +43,15 @@ const FAILURE_MESSAGES = {
 } as const;
 
 export default function ScanPage() {
+  return (
+    <Suspense>
+      <ScanScreen />
+    </Suspense>
+  );
+}
+
+function ScanScreen() {
+  const slot = slotFrom(useSearchParams());
   const [stage, setStage] = useState<Stage>({ name: "scan" });
   const [typedCode, setTypedCode] = useState("");
 
@@ -67,7 +78,7 @@ export default function ScanPage() {
             ? "Check the amount against the pack before you save."
             : "Add the item using the values on its label."}
         </p>
-        <MealEditor draft={stage.draft} onDiscard={() => setStage({ name: "scan" })} />
+        <MealEditor draft={stage.draft} initialSlot={slot} onDiscard={() => setStage({ name: "scan" })} />
       </div>
     );
   }

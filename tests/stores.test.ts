@@ -52,6 +52,17 @@ describe("MealStore", () => {
     expect(store.list()[0]?.title).toBe("Edited");
   });
 
+  it("keeps the meal type, and drops an unknown one without losing the meal", () => {
+    const data = memoryStore();
+    const store = new MealStore(data);
+    store.save({ ...meal("a", "2026-12-21", "2026-12-21T08:00:00.000Z"), slot: "breakfast" });
+    expect(store.list()[0]?.slot).toBe("breakfast");
+    const [key, raw] = [...data.data][0]!;
+    data.setItem(key, raw.replace("breakfast", "brunch"));
+    expect(store.list()).toHaveLength(1);
+    expect(store.list()[0]?.slot).toBeUndefined();
+  });
+
   it("removes one meal and clears all", () => {
     const store = new MealStore(memoryStore());
     store.save(meal("a", "2026-12-21", "2026-12-21T08:00:00.000Z"));
