@@ -25,15 +25,20 @@ const meal: Meal = {
 describe("mealsToCsv", () => {
   it("writes a header only when there is nothing to export", () => {
     expect(mealsToCsv([])).toBe(
-      "date,logged_at,meal,item,grams,kcal,protein_g,carbs_g,fat_g,source,corrected\r\n",
+      "date,logged_at,meal,item,grams,kcal,protein_g,carbs_g,fat_g,source,corrected,model_confidence_pct\r\n",
     );
   });
 
   it("writes one row per item with scaled values, quoting and formula guarding", () => {
     const [, row] = mealsToCsv([meal]).trimEnd().split("\r\n");
     expect(row).toBe(
-      `2026-12-21,2026-12-21T04:00:00.000Z,"Lunch, ""big""",'=HYPERLINK(1),300,390,7.5,84,0.9,manual,true`,
+      `2026-12-21,2026-12-21T04:00:00.000Z,"Lunch, ""big""",'=HYPERLINK(1),300,390,7.5,84,0.9,manual,true,`,
     );
+  });
+
+  it("includes the model's confidence for photo items", () => {
+    const photo = { ...meal, items: [{ ...meal.items[0]!, source: "photo" as const, confidence: 72 }] };
+    expect(mealsToCsv([photo])).toContain(",photo,true,72\r\n");
   });
 
   it("guards every formula-starting character and quotes line breaks", () => {

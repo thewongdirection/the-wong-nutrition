@@ -33,6 +33,7 @@ function downloadCsv(): void {
 export default function SettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mealsDeleted, setMealsDeleted] = useState(false);
 
   useEffect(() => {
     setSettings(loadSettings());
@@ -66,9 +67,12 @@ export default function SettingsPage() {
   };
 
   const deleteAll = () => {
+    setMealsDeleted(false);
     if (!window.confirm("Delete every logged meal on this device? This cannot be undone.")) return;
     try {
       mealStore().clear();
+      setError(null);
+      setMealsDeleted(true);
     } catch {
       setError(STORAGE_ERROR);
     }
@@ -144,6 +148,11 @@ export default function SettingsPage() {
             Delete all meals
           </button>
         </div>
+        {mealsDeleted ? (
+          <p className="muted small" role="status">
+            All meals on this device were deleted.
+          </p>
+        ) : null}
         <button type="button" className="link" onClick={resetSettings}>
           Reset settings
         </button>

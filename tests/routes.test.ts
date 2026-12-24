@@ -17,6 +17,7 @@ afterEach(() => {
 
 describe("POST /api/estimate", () => {
   it("returns the sample estimate when no model key is set", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("APP_ACCESS_CODE", "");
     const response = await estimatePost(estimateRequest('{"image":"QUJD","mediaType":"image/jpeg"}'));
@@ -26,6 +27,7 @@ describe("POST /api/estimate", () => {
   });
 
   it("rejects bad JSON and bad input with 400", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("APP_ACCESS_CODE", "");
     expect((await estimatePost(estimateRequest("nope"))).status).toBe(400);
@@ -39,9 +41,9 @@ describe("POST /api/estimate", () => {
     expect(denied.bodyUsed).toBe(false);
   });
 
-  it("refuses to call a paid model in production without an access code", async () => {
+  it.each(["GEMINI_API_KEY", "ANTHROPIC_API_KEY"])("refuses a paid %s call in production without an access code", async (key) => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("ANTHROPIC_API_KEY", "test-key-not-real");
+    vi.stubEnv(key, "test-key-not-real");
     vi.stubEnv("APP_ACCESS_CODE", "");
     expect((await estimatePost(estimateRequest("{}"))).status).toBe(503);
   });

@@ -17,6 +17,7 @@ export const modelEstimateSchema = z.object({
       gramsLow: z.number(),
       gramsHigh: z.number(),
       per100g: nutrientsSchema,
+      confidence: z.number(),
     }),
   ),
   notes: z.string(),
@@ -56,6 +57,8 @@ const foodItemSchema = z.object({
   per100g: nutrientsSchema,
   source: z.enum(["photo", "barcode", "manual"]),
   corrected: z.boolean(),
+  // Absent on meals saved before the model reported it.
+  confidence: z.number().min(0).max(100).optional(),
 });
 
 export const mealSchema = z.object({

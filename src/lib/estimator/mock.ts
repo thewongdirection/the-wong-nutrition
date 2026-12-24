@@ -11,6 +11,7 @@ const SAMPLE: MealEstimate = {
       gramsLow: 160,
       gramsHigh: 250,
       per100g: { kcal: 130, protein: 2.5, carbs: 28, fat: 0.3 },
+      confidence: 90,
     },
     {
       name: "Sample chicken",
@@ -18,6 +19,7 @@ const SAMPLE: MealEstimate = {
       gramsLow: 90,
       gramsHigh: 150,
       per100g: { kcal: 190, protein: 25, carbs: 0, fat: 9 },
+      confidence: 75,
     },
     {
       name: "Sample vegetables",
@@ -25,6 +27,7 @@ const SAMPLE: MealEstimate = {
       gramsLow: 60,
       gramsHigh: 110,
       per100g: { kcal: 45, protein: 2, carbs: 5, fat: 2 },
+      confidence: 50,
     },
   ],
   notes: "Sample numbers only. Add a model key on the server to analyse real photos.",

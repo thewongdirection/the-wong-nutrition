@@ -14,7 +14,7 @@ It is a web app first. It installs to a phone's home screen, and the same code i
 
 ## How accurate it is
 
-A photo gives an estimate, not a measurement. Published tests of general vision models put single-meal calorie error at roughly 20 to 35%, with protein and fat less reliable, and hidden oil, sauces and drinks are the usual misses. Every photo estimate shows a range, and correcting an item or scanning a pack replaces the estimate with a firmer number. Averages over a week are more trustworthy than a single meal.
+A photo gives an estimate, not a measurement. Published tests of general vision models put single-meal calorie error at roughly 20 to 35%, with protein and fat less reliable, and hidden oil, sauces and drinks are the usual misses. Every photo estimate shows a range and the model's own confidence in each item, which is a self-rating rather than a measured accuracy, and correcting an item or scanning a pack replaces the estimate with a firmer number. Averages over a week are more trustworthy than a single meal.
 
 ## Run it
 
@@ -26,12 +26,13 @@ cp .env.example .env.local   # then fill in what you need
 npm run dev
 ```
 
-Without `ANTHROPIC_API_KEY` the app returns clearly labelled sample estimates, so everything can be tried at no cost.
+Photo estimates use Google Gemini by default: put a key from [Google AI Studio](https://aistudio.google.com/apikey) in `GEMINI_API_KEY`. Anthropic's Claude works too. Without a model key the app returns clearly labelled sample estimates, so everything can be tried at no cost.
 
 | Variable | Purpose |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Model key. Empty means sample estimates. |
-| `NUTRITION_MODEL` | Vision model id. Defaults to `claude-opus-5-5`. |
+| `GEMINI_API_KEY` | Google Gemini key, the default provider. With no model key at all, estimates are samples. |
+| `ANTHROPIC_API_KEY` | Optional Claude key. Used when there is no Gemini key, or when `NUTRITION_MODEL` names a Claude model. |
+| `NUTRITION_MODEL` | Optional vision model id. Defaults to `gemini-helium`, or `claude-opus-5-5` on Claude. |
 | `MEAL_REGION` | Optional place name, so local dishes are named and sized correctly. |
 | `APP_ACCESS_CODE` | Shared code required on API calls. Mandatory in production when a model key is set. |
 | `OPEN_FOOD_FACTS_BASE_URL` | Barcode database. Override only for testing. |
@@ -49,7 +50,7 @@ npm run build
 ## Where data goes
 
 - Meals and settings are stored in the browser on the device (`localStorage`). There is no account and no server database yet.
-- Photos are resized in the browser, sent to the server for one estimate, passed to the model provider, and not stored by this app.
+- Photos are resized in the browser, sent to the server for one estimate, passed to the model provider, and not stored by this app. With Gemini the app also asks Google not to store the request, but on the free tier Google may use what you send to improve its products; the paid tier does not.
 - Barcode numbers are sent from the server to Open Food Facts.
 
 ## Layout

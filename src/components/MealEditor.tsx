@@ -5,7 +5,7 @@ import { useState } from "react";
 import { newId } from "@/lib/client/newId";
 import { mealStore, STORAGE_ERROR } from "@/lib/client/stores";
 import { dayKeyOf } from "@/lib/dates";
-import { mealKcalRange, mealTotals } from "@/lib/nutrition/math";
+import { mealKcalRange, mealTotals, openConfidence } from "@/lib/nutrition/math";
 import type { FoodItem } from "@/lib/nutrition/types";
 import { AddItemForm } from "./AddItemForm";
 import { ItemRow } from "./ItemRow";
@@ -76,6 +76,13 @@ export function MealEditor({ draft, onDiscard }: { draft: MealDraft; onDiscard: 
           Fat {Math.round(totals.fat)} g
         </div>
       </div>
+
+      {items.some(openConfidence) ? (
+        <p className="muted small">
+          Confidence is the model's own guess at being right about the food and its weight range, not a
+          measured accuracy. Adjusting an item replaces it.
+        </p>
+      ) : null}
 
       {items.length === 0 ? <p className="muted">No items yet. Add one below.</p> : null}
       <ul className="stack plain">

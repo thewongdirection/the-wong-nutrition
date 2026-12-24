@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   confirmedShare,
   dayTotals,
+  hasExactWeight,
   itemKcalRange,
   itemNutrients,
   mealKcalRange,
   mealTotals,
+  openConfidence,
   sanitizePer100g,
   toFoodItem,
   withExactGrams,
@@ -66,6 +68,28 @@ describe("toFoodItem", () => {
   });
 });
 
+describe("openConfidence", () => {
+  const photo = (confidence?: number) => toFoodItem({ ...rice, confidence }, "photo", "a");
+
+  it("reports the model's confidence and flags low values", () => {
+    expect(openConfidence(photo(84.6))).toEqual({ percent: 85, low: false });
+    expect(openConfidence(photo(59))).toEqual({ percent: 59, low: true });
+  });
+
+  it("clamps out-of-range values and drops missing ones", () => {
+    expect(openConfidence(photo(140))?.percent).toBe(100);
+    expect(openConfidence(photo(-5))?.percent).toBe(0);
+    expect(openConfidence(photo(Number.NaN))).toBeNull();
+    expect(openConfidence(photo())).toBeNull();
+  });
+
+  it("no longer applies once the user corrects the item, or to other sources", () => {
+    expect(openConfidence(withPortion(photo(80), 1))).toBeNull();
+    expect(openConfidence(withExactGrams(photo(80), 150))).toBeNull();
+    expect(openConfidence(toFoodItem({ ...rice, confidence: 80 }, "barcode", "a"))).toBeNull();
+  });
+});
+
 describe("nutrient maths", () => {
   it("scales per-100 g values by grams and portion", () => {
     const item = withPortion(toFoodItem(rice, "photo", "a"), 1.5);
@@ -83,6 +107,13 @@ describe("nutrient maths", () => {
     expect(itemKcalRange(item)).toEqual({ low: 234, high: 234 });
     expect(item.corrected).toBe(true);
     expect(item.portion).toBe(1);
+  });
+
+  it("counts a weight as exact only after one is entered", () => {
+    const item = toFoodItem(rice, "photo", "a");
+    expect(hasExactWeight(item)).toBe(false);
+    expect(hasExactWeight(withPortion(item, 1.5))).toBe(false);
+    expect(hasExactWeight(withExactGrams(item, 180))).toBe(true);
   });
 
   it("treats unusable corrections as zero rather than NaN", () => {

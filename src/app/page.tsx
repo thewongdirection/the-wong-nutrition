@@ -44,7 +44,8 @@ export default function DayPage() {
   if (!today || !dayKey) return null;
 
   const totals = dayTotals(meals);
-  const confirmed = Math.round(confirmedShare(meals) * 100);
+  // Rounded down, so 100 means every calorie is confirmed.
+  const confirmed = Math.floor(confirmedShare(meals) * 100);
 
   const remove = (meal: Meal) => {
     if (!window.confirm(`Delete "${meal.title}"?`)) return;
@@ -85,8 +86,9 @@ export default function DayPage() {
 
       {meals.length > 0 ? (
         <p className="muted small">
-          {confirmed}% of these calories come from entries you confirmed or scanned. The rest are photo
-          estimates.
+          {confirmed === 100
+            ? "All of these calories come from entries you confirmed or scanned."
+            : `${confirmed}% of these calories come from entries you confirmed or scanned. The rest are photo estimates.`}
         </p>
       ) : null}
 
